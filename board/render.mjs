@@ -1,0 +1,7 @@
+// node board/render.mjs out.png scale id:card,id:card,... [columns] - draws cards side by side on one picture.
+// card: Kh 10s Ad (rank and suit), back, court (the approved figure), or a set: J Q K A (all four suits), courts (J Q K A in all suits), 5 (that number in all suits), h (a whole suit).
+import { chromium, find, card, css, defs, DECKS } from './press.mjs'
+const [, , out, scale, list, cols = '13'] = process.argv, S = 's h c d'.split(' '), set = w => w === 'courts' ? ['J', 'Q', 'K', 'A'].flatMap(r => S.map(s => r + s)) : /^([JQKA2-9]|10)$/.test(w) ? S.map(s => w + s) : /^[shcd]$/.test(w) ? ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'].map(r => r + w) : [w]
+const cards = list.split(',').flatMap(k => { const [id, c = 'court'] = k.split(':'); return (id === 'all' ? DECKS : [find(id)]).flatMap(d => set(c).map(w => [d, w])) }), s = +scale, C = Math.min(+cols, cards.length), R = Math.ceil(cards.length / C)
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: Math.round(C * (500 * s + 16)), height: Math.round(R * (780 * s + 16)) } }); p.on('console', m => console.log(m.text().slice(0, 300)))
+await p.setContent(`<style>${css}body{margin:0;background:#777;display:flex;flex-wrap:wrap}svg{margin:8px;display:block;border-radius:${22 * s}px}</style>${defs}${cards.map(([d, c]) => `<svg width="${500 * s}" height="${780 * s}" viewBox="0 0 500 780">${card(d, c)}</svg>`).join('')}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: out }); await b.close()

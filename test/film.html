@@ -1,0 +1,7 @@
+<!doctype html><base href="/"><style>@font-face{font-family:"Departure Mono";src:url(/fonts/departure-mono.woff2)}</style><canvas></canvas><script type="module">
+import { Press, U, inks } from '/js/burin.js'; import { palette } from '/js/palettes.js'; import { load } from '/js/cast.js'; import { soundtrack } from '/js/sound.js'
+const q = new URLSearchParams(location.search); inks(palette(q.get('tint')), true); const who = q.get('who'), M = await import(`/js/scene-${who}.js`), K = Object.values(M).find(x => typeof x === 'function'), fps = 30, w = 960, h = 540
+if (q.has('sound')) { const b = await soundtrack(who === 'her' ? 'study' : 'night', K.cues), L = b.getChannelData(0), R = b.getChannelData(1), o = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { o[i * 2] = L[i]; o[i * 2 + 1] = R[i] } await fetch('/post?sound', { method: 'POST', body: o }); window.done = true } else {
+await document.fonts.load('20px "Departure Mono"'); await load(); const press = new Press(document.querySelector('canvas')); press.size(w, h, 1); const s = new K(press), gl = press.gl, px = new Uint8Array(w * h * 4); s.go(M.SHOTS.hero, true)
+for (let n = +q.get('from'); n < +q.get('to'); n += +(q.get('step') || 1)) { const t = n / fps; s.film(1 / fps, true, t); s.update(t, 1 / fps, false, t); U.uTime.value = t; s.draw(); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); await fetch('/post?' + n, { method: 'POST', body: px }) } window.done = true }
+</script>

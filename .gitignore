@@ -1,0 +1,5 @@
+node_modules/
+# Large pictures and films that the scripts can draw again
+board/cards/
+board/stills/
+films/

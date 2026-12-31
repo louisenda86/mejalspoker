@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dead man's table</title>
+<meta name="claude:search" content="A 3D website about poker, drawn like a noir engraving: skeleton card players, three glamorous living women (a ponytail, square curls, long straight hair with a fringe) and an old MEJALISM CORP computer. It has three parts: a beginner's manual for Texas hold'em, the history of the game with tips, and a playable no-limit hold'em table against six opponents with an optional coach. The table plays in 3D or in desk mode, a flat Solitaire-style game inside the computer's screen. Thirteen illustrated card decks to choose from. Five colour palettes: neon noir, luxury, retro, minimal, and black and white. Also known as a poker tutorial, poker trainer, or three.js poker game with lofi music.">
+<link rel="canonical" href="https://claude.ai/artifact/GWMpDA3RigVZzc8dfnAd7j">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="preload" href="fonts/departure-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<canvas id="stage" tabindex="-1" aria-label="A 3D scene. Everything it says is also on the page."></canvas>
+<p id="hold" role="status"><span id="hold-text">Dealing</span> <span id="hold-n">0%</span></p>
+<button id="retry" hidden>Try again</button>
+
+<header>
+  <button id="mark" aria-label="MEJALISM CORP. Open the contents"></button>
+  <div class="tools">
+    <button id="deck" title="Choose a deck (D)" aria-label="Choose a deck" aria-keyshortcuts="D" aria-expanded="false" aria-controls="decks" hidden></button>
+    <button id="desk-on" title="Play on the computer (T)" aria-label="Play on the computer" aria-keyshortcuts="T" hidden></button>
+    <button id="sound" aria-pressed="false" aria-keyshortcuts="M"></button>
+    <button id="play" aria-keyshortcuts="Space"></button>
+    <button id="tint" title="Colours (P for the next)" aria-keyshortcuts="P" aria-expanded="false" aria-controls="tints"></button>
+    <button id="film" title="Save a scene as a video"></button>
+    <button id="share" title="Copy a link to this page"></button>
+    <button id="full" aria-keyshortcuts="F"></button>
+    <button id="hide" title="Hide controls (H)" aria-keyshortcuts="H"></button>
+  </div>
+</header>
+<div id="tints" role="group" aria-label="Colours" hidden></div>
+<div id="decks" role="group" aria-label="Decks" hidden></div>
+
+<main>
+  <article id="page" hidden>
+    <div id="text"></div>
+    <div id="tool"></div>
+    <div class="turn"><button id="up" aria-label="Previous page"></button><span id="count"></span><button id="down" aria-label="Next page"></button><button id="ahead"></button></div>
+  </article>
+
+  <section id="game" aria-label="Poker table" hidden>
+    <h1 class="sr">Your hand: no-limit Texas hold'em against six players</h1>
+    <ol id="seats"></ol>
+    <output id="pot"></output>
+    <aside id="coach" aria-label="Coach">
+      <button id="coach-off" aria-label="Hide the coach" title="Hide the coach (C)"></button>
+      <h2 id="holding">Shuffling</h2>
+      <div class="sums-only"><p class="odds"><b id="win"></b> to win</p><div id="bar"><i></i></div><p class="small"><span id="need"></span> <span id="outs"></span></p></div>
+      <p id="advice"></p>
+    </aside>
+    <button id="coach-on" title="Show the coach (C)" hidden>Coach</button>
+    <div id="news" role="status" hidden><h2></h2><b id="big"></b><p></p><p id="why"></p><button id="go">Next hand</button><button id="back-3d" data-act="leave">Back to 3D table</button></div>
+    <div id="moves" class="off" role="group" aria-label="Your move">
+      <button data-do="fold" data-icon="fold" aria-keyshortcuts="1"><i></i><span>Fold</span></button>
+      <button data-do="call" data-icon="check" aria-keyshortcuts="2"><i></i><span>Check</span></button>
+      <button data-do="raise" data-icon="raise" aria-keyshortcuts="3"><i></i><span>Raise</span></button>
+      <div class="size"><span id="to"></span><input id="amount" type="range" step="5" aria-label="How much to raise"><div id="sizes"><button data-size=".5">½ pot</button><button data-size="1">Pot</button><button data-size="all">All in</button></div></div>
+    </div>
+  </section>
+</main>
+
+<div id="desk" hidden></div>
+
+<footer>
+  <p id="caption"><b id="name"></b><button id="info" aria-label="About this site" title="About this site"></button><time id="time" aria-hidden="true"></time></p>
+  <div class="steps-nav"><button id="prev" title="Previous section (←)" aria-label="Previous section"></button><button id="browse" title="Contents" aria-label="Contents" aria-expanded="false" aria-controls="contents"></button><button id="next" title="Next section (→)" aria-label="Next section"></button></div>
+</footer>
+<button id="show" aria-keyshortcuts="H Escape" hidden>Show controls</button>
+<p id="tip" aria-hidden="true"></p>
+<p id="note" role="status"></p>
+
+<nav id="contents" class="sheet" aria-label="Contents" hidden></nav>
+<section id="about" class="sheet" aria-label="About this site" hidden>
+  <button class="shut" aria-label="Close"></button>
+  <div class="cols">
+    <div><h2>What this is</h2><p>A poker table drawn like a printed engraving, live in 3D. His hand is the manual. Her hand is the history, and tips. Your hand is the game, in 3D or on the computer.</p><p>The cards are dealt fairly from a shuffled deck. The other players cannot see yours. No money is involved, and your game is saved only in this browser.</p><p><button id="fresh" class="link">Start a new game</button></p></div>
+    <div><h2>Keys</h2><dl class="keys"><dt>← →</dt><dd>change section</dd><dt>↑ ↓</dt><dd>turn the page, or change your raise</dd><dt>1 2 3</dt><dd>fold, check or call, raise</dd><dt>Enter</dt><dd>next hand</dd><dt>C</dt><dd>coach</dd><dt>D</dt><dd>choose a deck</dd><dt>T</dt><dd>play on the computer, or back in 3D</dd><dt>Space</dt><dd>pause</dd><dt>M</dt><dd>sound</dd><dt>P</dt><dd>next colours</dd><dt>F</dt><dd>full screen</dd><dt>H</dt><dd>hide everything</dd></dl><p>Move the mouse and they watch it. Drag to look around. Press the players, the lamp, the chips and the computer.</p></div>
+    <div><h2>Made with</h2><p>Music: Lofi Study and Good Night by FASSounds, from Pixabay. Every other sound is made in the browser.</p><p>Type: Departure Mono and Sometype Mono. 3D: three.js, with an engraving renderer written for this site. The thirteen decks are original drawings, made in code.</p><h2>Where the history comes from</h2><ul id="sources"></ul></div>
+  </div>
+</section>
+<section id="video" class="sheet" aria-label="Save a video" hidden>
+  <button class="shut" aria-label="Close"></button>
+  <div class="narrow"><h2>Save a scene as a video</h2><p>A 30 second loop with sound, 1920 × 1080. It is drawn frame by frame, so keep this page open while it works.</p>
+  <fieldset id="which"><legend class="sr">Scene</legend><label><input type="radio" name="which" value="his-hand" id="which-his"><span>His hand</span></label><label><input type="radio" name="which" value="her-hand" id="which-her"><span>Her hand</span></label></fieldset>
+  <p><button id="make" class="big">Make the video</button> <button id="cancel" class="link" hidden>Cancel</button></p><div id="done"><i></i></div><p id="said" role="status"></p></div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

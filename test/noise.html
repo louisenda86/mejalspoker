@@ -1,0 +1,3 @@
+<!doctype html><base href="/"><script type="module">
+import { NOISES, noise } from '/js/sound.js'; const out = {}; for (const n of Object.keys(NOISES)) { const c = new OfflineAudioContext(1, 48000 * 3, 48000), g = c.createGain(); g.gain.value = 1.25; g.connect(c.destination); noise(c, g, n, .01); const d = (await c.startRendering()).getChannelData(0); let peak = 0, sum = 0, end = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; if (v > .003) end = i } out[n] = [+peak.toFixed(3), +Math.sqrt(sum / Math.max(1, end)).toFixed(4), +(end / 48000).toFixed(2)] } window.out = out
+</script>
